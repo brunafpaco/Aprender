@@ -67,6 +67,12 @@ const pick=a=>a[rnd(0,a.length-1)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 let stars=0;
 try{stars=+localStorage.getItem('fichas_stars')||0}catch(e){}
+/* >>> Cola aqui o endereço do Apps Script (ver instruções). Se ficar vazio, o progresso fica só no tablet. <<< */
+const CONFIG={logUrl:'https://script.google.com/macros/s/AKfycby28fzNHyDH5intZrTmZc-JHKcf7Awvk0uJmloxPqe5kbFvfr7jn_ArWIlIpy71_ayF9Q/exec',token:'muda-isto'};
+function loadLog(){try{return JSON.parse(localStorage.getItem('fichas_log')||'[]')}catch(e){return[]}}
+function logResult(r){
+ try{const l=loadLog();l.push(r);localStorage.setItem('fichas_log',JSON.stringify(l.slice(-100)))}catch(e){}
+ if(CONFIG.logUrl){try{fetch(CONFIG.logUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CONFIG.token,...r})}).catch(()=>{})}catch(e){}}}
 function saveStars(){try{localStorage.setItem('fichas_stars',String(stars))}catch(e){}}
 
 /* ---------- desenhos ---------- */
@@ -144,8 +150,10 @@ const ACT=[
 /* ---------- motor ---------- */
 let S=null,val='',placed=[],bank=[];
 function home(){S=null;stopSay();
- app.innerHTML=`<header><h1>As minhas fichas</h1><div class="stars">⭐ ${stars}</div></header><p class="sub">Escolhe uma ficha:</p><div class="grid">${ACT.map(a=>`<button class="tile" style="--c:${a.c}" onclick="start('${a.k}')"><span class="ic">${a.ic}</span><span>${a.t}<small>${a.s}</small></span></button>`).join('')}</div>`}
-function start(k){const a=ACT.find(x=>x.k===k);S={k,t:a.t,qs:a.gen(),i:0,tries:0,earned:0,done:false};render()}
+ app.innerHTML=`<header><h1>As minhas fichas</h1><div class="stars">⭐ ${stars}</div></header><p class="sub">Escolhe uma ficha:</p><div class="grid">${ACT.map(a=>`<button class="tile" style="--c:${a.c}" onclick="start('${a.k}')"><span class="ic">${a.ic}</span><span>${a.t}<small>${a.s}</small></span></button>`).join('')}</div><button class="back" style="margin-top:22px;width:100%;font-size:26px" onclick="progress()">📅 O meu progresso</button>`}
+function progress(){const l=loadLog().slice(-12).reverse();
+ app.innerHTML=`<div class="top"><button class="back" onclick="home()">← Início</button></div><h1>O meu progresso</h1><div class="card">${l.length?l.map(r=>`<div style="padding:8px 0;border-bottom:2px solid #eee"><b>${r.data.split('-').reverse().join('/')}</b> · ${r.ficha}<br>${'⭐'.repeat(r.acertos)} <small>${r.acertos} de ${r.total}</small></div>`).join(''):'Ainda não fizeste nenhuma ficha. Vamos começar? 😊'}</div>`}
+function start(k){const a=ACT.find(x=>x.k===k);S={k,t:a.t,qs:a.gen(),i:0,tries:0,earned:0,done:false,wrong:[]};render()}
 function dots(){return `<div class="dots">${S.qs.map((_,j)=>`<span class="dot ${j<S.i?'on':''} ${j===S.i?'now':''}"></span>`).join('')}</div>`}
 function say(text){try{stopSay();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}}
@@ -169,7 +177,7 @@ function next(){S.i++;render()}
 function resolve(ok){const q=S.qs[S.i],fb=$('#fb');
  if(ok){S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! ✔','Certo! 👏','Boa! ⭐','Excelente! 🎉','Isso mesmo! 💪']);lock();nextBtn();return true}
  S.tries++;
- if(S.tries>=2){const sh=q.show||(q.type==='choice'?q.options[q.correct]:q.answer+(q.unit?' '+q.unit:''));fb.className='fb info';fb.innerHTML=`A resposta certa é: <b>${sh}</b>`;lock();nextBtn();if(q.type==='choice')$('#o'+q.correct).classList.add('good')}
+ if(S.tries>=2){S.wrong.push((q.say||'').slice(0,70));const sh=q.show||(q.type==='choice'?q.options[q.correct]:q.answer+(q.unit?' '+q.unit:''));fb.className='fb info';fb.innerHTML=`A resposta certa é: <b>${sh}</b>`;lock();nextBtn();if(q.type==='choice')$('#o'+q.correct).classList.add('good')}
  else{fb.className='fb try';fb.textContent='Quase! Tenta outra vez 🙂'}
  return false}
 function checkNum(){const q=S.qs[S.i];if(!val){$('#fb').className='fb try';$('#fb').textContent='Toca nos números primeiro 🙂';return}
@@ -185,6 +193,8 @@ function checkOrder(){const q=S.qs[S.i];if(bank.length){$('#fb').className='fb t
  else if(ok){$('#tgt').innerHTML=`<span style="font-size:30px;font-weight:800">${q.show}</span>`}}
 function doneFree(){const fb=$('#fb');S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! Gostei de ler 😊','Boa! Obrigado por escreveres ✏️','Excelente trabalho! 👏']);lock();$('#ta').readOnly=true;nextBtn()}
 function end(){S.done=true;const n=S.qs.length,e=S.earned;stars+=e;saveStars();
+ const now=new Date(),p2=x=>String(x).padStart(2,'0');
+ logResult({data:`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`,hora:`${p2(now.getHours())}:${p2(now.getMinutes())}`,ficha:S.t,acertos:e,total:n,erros:S.wrong.join(' | ')});
  const msg=e===n?'Perfeito! Acertaste em tudo! 🎉':e>=n-2?'Muito bem! Estás a ficar craque! 👏':'Bom trabalho! Vamos treinar mais um bocadinho 💪';
  app.innerHTML=`<div class="end"><h1>${S.t}: terminado!</h1><div class="card"><div class="bigstars">${'⭐'.repeat(e)||'🙂'}</div><p>${e} de ${n}</p><p><b>${msg}</b></p></div><button class="big" onclick="start('${S.k}')">Outra vez ↻</button><button class="big go" onclick="home()">Voltar ao início 🏠</button></div>`}
 home();
