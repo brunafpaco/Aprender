@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As minhas fichas</title>
+<meta name="claude:search" content="Aplicação de exercícios com botões grandes para treinar no tablet: troco e contagem de dinheiro, contas de somar e tirar, ler as horas e o calendário, leitura de um texto curto e escrita. Os exercícios mudam de cada vez, dão resposta imediata e contam estrelas. Parecido com um livro de fichas interativo.">
+<style>
+:root{--bg:#fff8ea;--ink:#1d2433;--blue:#1f6fb2;--green:#2e9d4f;--orange:#e8891a;--red:#c9473c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:24px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+#app{max-width:820px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:34px;margin:6px 0}
+.stars{background:#fff;border:3px solid #f2c14e;border-radius:40px;padding:6px 18px;font-weight:800;font-size:26px;white-space:nowrap}
+.sub{margin:4px 0 14px;font-size:26px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.tile{display:flex;align-items:center;gap:16px;min-height:112px;padding:14px 18px;border:0;border-radius:24px;background:var(--c);color:#fff;font:inherit;font-size:28px;font-weight:800;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.tile .ic{font-size:56px;line-height:1}
+.tile small{display:block;font-size:19px;font-weight:600;opacity:.95}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.back{border:3px solid var(--blue);background:#fff;color:var(--blue);border-radius:18px;font:inherit;font-weight:800;padding:10px 18px;cursor:pointer}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;background:#e1dccb;border:2px solid #cfc7ac}
+.dot.on{background:#f2c14e;border-color:#d79a00}
+.dot.now{border-color:var(--blue);background:#fff}
+.card{background:#fff;border-radius:24px;padding:20px 22px;margin:10px 0;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:28px}
+.card.text{font-size:25px;background:#fffdf5;border:2px dashed #d9cfae}
+.card .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+.say{border:0;background:#e8f1fa;border-radius:16px;font-size:30px;padding:6px 14px;cursor:pointer}
+.disp{margin:10px auto;min-width:230px;max-width:340px;border:4px solid var(--blue);background:#fff;border-radius:20px;padding:8px 18px;font-size:48px;font-weight:800;text-align:center;min-height:76px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:12px auto}
+.pad button,.opt,.big,.word{font:inherit;font-weight:800;border:0;border-radius:20px;min-height:76px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.pad button{background:#e8f1fa;color:var(--ink);font-size:38px}
+.pad .ok{background:var(--green);color:#fff;font-size:28px}
+.pad .del{background:#f9dcd8;font-size:32px}
+.opts{display:grid;gap:14px;margin:12px 0}
+.opt{background:#e8f1fa;color:var(--ink);font-size:28px;padding:12px 18px;text-align:center}
+.opt.good{background:var(--green);color:#fff}
+.opt.bad{background:var(--red);color:#fff}
+.big{background:var(--blue);color:#fff;padding:12px 26px;font-size:30px;display:block;width:100%;max-width:420px;margin:14px auto}
+.big.go{background:var(--orange)}
+.fb{min-height:56px;margin:8px 0;padding:10px 16px;border-radius:18px;font-weight:800;text-align:center;font-size:28px}
+.fb.good{background:#dff3e4;color:#17692f}
+.fb.try{background:#fdeccd;color:#8a5500}
+.fb.info{background:#e8f1fa;color:#164a78}
+.locked{pointer-events:none}
+.words{display:flex;flex-wrap:wrap;gap:12px;min-height:80px;padding:12px;border-radius:18px;margin:8px 0}
+.words.target{background:#fff;border:3px dashed var(--blue)}
+.word{background:#ffe9b0;color:var(--ink);padding:8px 20px;font-size:30px;min-height:62px}
+textarea{width:100%;min-height:150px;font:inherit;font-size:28px;padding:14px;border:4px solid var(--blue);border-radius:20px}
+.end{text-align:center}
+.end .bigstars{font-size:52px;letter-spacing:6px;margin:10px 0}
+svg{max-width:100%;height:auto;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+let stars=0;
+try{stars=+localStorage.getItem('fichas_stars')||0}catch(e){}
+function saveStars(){try{localStorage.setItem('fichas_stars',String(stars))}catch(e){}}
+
+/* ---------- desenhos ---------- */
+const NC={5:'#9aa59a',10:'#ee7a70',20:'#6fa3e6'};
+function noteSVG(v){return `<svg viewBox="0 0 96 48" width="130" height="65" role="img" aria-label="nota de ${v} euros"><rect x="2" y="2" width="92" height="44" rx="5" fill="${NC[v]}" stroke="#333" stroke-width="2.5"/><circle cx="68" cy="24" r="14" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="68" y="30" font-size="18" font-weight="800" text-anchor="middle" fill="#222">€</text><text x="10" y="26" font-size="22" font-weight="800" fill="#222">${v}</text><text x="10" y="40" font-size="9" font-weight="800" fill="#222">EURO</text></svg>`}
+function coinSVG(v){return `<svg viewBox="0 0 44 44" width="58" height="58" role="img" aria-label="moeda de ${v} euro"><circle cx="22" cy="22" r="20" fill="#f4cc4d" stroke="#333" stroke-width="2.5"/><circle cx="22" cy="22" r="15" fill="none" stroke="#a07c10" stroke-width="1.2"/><text x="22" y="29" font-size="20" font-weight="800" text-anchor="middle" fill="#222">${v}</text></svg>`}
+function clockSVG(h,m){let s='<svg viewBox="-60 -60 120 120" width="200" height="200" role="img" aria-label="relógio"><circle r="57" fill="#fff" stroke="#222" stroke-width="3"/>';
+ for(let k=1;k<=12;k++){const a=(k*30-90)*Math.PI/180;s+=`<text x="${(Math.cos(a)*43).toFixed(1)}" y="${(Math.sin(a)*43+5).toFixed(1)}" font-size="14" font-weight="800" text-anchor="middle" fill="#222">${k}</text>`}
+ const ah=(((h%12)+m/60)*30-90)*Math.PI/180, am=(m*6-90)*Math.PI/180;
+ s+=`<line x1="0" y1="0" x2="${(Math.cos(ah)*25).toFixed(1)}" y2="${(Math.sin(ah)*25).toFixed(1)}" stroke="#1d2433" stroke-width="6.5" stroke-linecap="round"/>`;
+ s+=`<line x1="0" y1="0" x2="${(Math.cos(am)*38).toFixed(1)}" y2="${(Math.sin(am)*38).toFixed(1)}" stroke="#1f6fb2" stroke-width="3.5" stroke-linecap="round"/><circle r="4" fill="#1d2433"/></svg>`;return s}
+const moneyRow=items=>items.map(([k,v])=>k==='n'?noteSVG(v):coinSVG(v)).join('');
+
+/* ---------- geradores de exercícios ---------- */
+const PRODUCTS=['O pão','O café','O jornal','O leite','A fruta','O queijo','O bolo','O gelado','O peixe'];
+function genTroco(){const qs=[];
+ for(let i=0;i<4;i++){const note=pick([5,5,10,10,20]);const price=rnd(1,note-1);const it=pick(PRODUCTS);
+  qs.push({say:`Pagas com uma nota de ${note} euros. ${it} custa ${price} euros. Quanto recebes de troco?`,
+   html:`Pagas com esta nota:<div class="row">${noteSVG(note)}</div><div style="margin-top:8px">${it} custa <b>${price} €</b>.<br>Quanto recebes de troco?</div>`,
+   type:'num',answer:note-price,unit:'€'})}
+ for(let i=0;i<2;i++){const items=[];if(Math.random()<.6)items.push(['n',10]);if(!items.length||Math.random()<.6)items.push(['n',5]);
+  const nc=rnd(1,3);for(let k=0;k<nc;k++)items.push(['c',pick([1,2])]);
+  const total=items.reduce((t,[,v])=>t+v,0);
+  qs.push({say:'Quanto dinheiro tens aqui?',html:`Quanto dinheiro tens aqui?<div class="row">${moneyRow(items)}</div>`,type:'num',answer:total,unit:'€'})}
+ return qs}
+function genContas(){const qs=[];
+ for(let i=0;i<2;i++){const a=rnd(11,20),b=rnd(2,9);qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b})}
+ {const at=rnd(4,9),au=rnd(2,9),bt=rnd(1,at-1),bu=rnd(0,au-1);const a=at*10+au,b=bt*10+bu;qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b})}
+ {const t=pick([10,20]);const x=rnd(1,t-1);qs.push({say:`${x} mais quanto é igual a ${t}?`,html:`<b>${x} + ___ = ${t}</b><br><small>Quanto falta?</small>`,type:'num',answer:t-x})}
+ {const a=rnd(24,42),b=rnd(5,15);qs.push({say:`O avô tinha ${a} ovos e usou ${b}. Quantos ovos ficaram?`,html:`O avô tinha <b>${a}</b> ovos e usou <b>${b}</b>.<br>Quantos ovos ficaram?`,type:'num',answer:a-b})}
+ {const a=rnd(20,50),b=rnd(5,19);qs.push({say:`Tinha ${a} euros e gastei ${b} euros. Quanto dinheiro me ficou?`,html:`Tinha <b>${a} €</b> e gastei <b>${b} €</b>.<br>Quanto dinheiro me ficou?`,type:'num',answer:a-b,unit:'€'})}
+ return qs}
+const DAYS=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'];
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmtT=(h,m)=>`${h}:${m===0?'00':'30'}`;
+function choiceQ(say,html,correct,wrongs){const opts=shuffle([correct,...wrongs]);return{say,html,type:'choice',options:opts,correct:opts.indexOf(correct)}}
+function genHoras(){const qs=[];const used=new Set();
+ for(let i=0;i<3;i++){let h,m,key;do{h=rnd(1,12);m=pick([0,30]);key=h+':'+m}while(used.has(key));used.add(key);
+  const right=fmtT(h,m);const w=new Set();while(w.size<2){const hh=Math.random()<.5?h:rnd(1,12);const mm=pick([0,30]);const t=fmtT(hh,mm);if(t!==right)w.add(t)}
+  qs.push(choiceQ('Que horas são?',`Que horas são?<div class="row">${clockSVG(h,m)}</div>`,right,[...w]))}
+ {const i=rnd(0,6);const c=DAYS[(i+1)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia é amanhã?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia é <b>amanhã</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2)))}
+ {const i=rnd(0,6);const c=DAYS[(i+6)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia foi ontem?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia foi <b>ontem</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2)))}
+ {const i=rnd(0,11);const c=MONTHS[(i+1)%12];qs.push(choiceQ(`Que mês vem depois de ${MONTHS[i]}?`,`Que mês vem <b>depois de ${MONTHS[i]}</b>?`,c,shuffle(MONTHS.filter(d=>d!==c)).slice(0,2)))}
+ return qs}
+const TEXT=`<div class="card text"><b>A padaria</b><br>O senhor António vai à padaria todas as manhãs. Leva uma nota de 5 euros na carteira. Compra quatro pães e um pastel de nata. Os pães custam 2 euros e o pastel custa 1 euro.<br><br>A empregada, a D. Rosa, diz sempre: “Bom dia, senhor António!”. Ele paga e recebe o troco. Depois volta para casa para tomar o pequeno-almoço com a sua mulher.</div>`;
+const TEXT_SAY='O senhor António vai à padaria todas as manhãs. Leva uma nota de 5 euros na carteira. Compra quatro pães e um pastel de nata. Os pães custam 2 euros e o pastel custa 1 euro. A empregada, a D. Rosa, diz sempre: Bom dia, senhor António! Ele paga e recebe o troco. Depois volta para casa para tomar o pequeno-almoço com a sua mulher.';
+function genLer(){const t=(s)=>({pre:TEXT,preSay:TEXT_SAY,...s});
+ return [
+  t(choiceQ('Onde vai o senhor António todas as manhãs?','Onde vai o senhor António todas as manhãs?','À padaria',['Ao médico','À escola'])),
+  t({say:'Quanto dinheiro leva na carteira?',html:'Quanto dinheiro leva na carteira?',type:'num',answer:5,unit:'€'}),
+  t(choiceQ('O que compra?','O que compra?','Quatro pães e um pastel de nata',['Dois pães e um bolo','Leite e queijo'])),
+  t({say:'Quanto gasta ao todo?',html:'Quanto gasta ao todo?<br><small>2 € + 1 €</small>',type:'num',answer:3,unit:'€'}),
+  t({say:'Quanto recebe de troco?',html:'Quanto recebe de troco?<br><small>5 € − 3 €</small>',type:'num',answer:2,unit:'€'}),
+  t(choiceQ('Verdadeiro ou falso? O senhor António toma o pequeno-almoço na padaria.','Verdadeiro ou falso?<br><b>O senhor António toma o pequeno-almoço na padaria.</b>','Falso',['Verdadeiro'])),
+  t(choiceQ('Verdadeiro ou falso? A empregada chama-se D. Rosa.','Verdadeiro ou falso?<br><b>A empregada chama-se D. Rosa.</b>','Verdadeiro',['Falso'])),
+  t({say:'E tu, o que gostas de comprar na padaria?',html:'E tu, o que gostas de comprar na padaria?',type:'free',hint:'Escreve aqui…'})
+ ]}
+const GAPS=[['P_O','Ã',['E','U'],'PÃO'],['LEI_E','T',['D','P'],'LEITE'],['CAF_','É',['I','O'],'CAFÉ'],['MOE_A','D',['B','T'],'MOEDA'],['Á_UA','G',['C','Q'],'ÁGUA'],['DINH_IRO','E',['A','O'],'DINHEIRO'],['TABL_T','E',['I','A'],'TABLET'],['PA_AR','G',['C','J'],'PAGAR']];
+const SENT=['A sopa está na mesa.','Gosto de café com leite.','O avô vai ao mercado.','A avó está em casa.','Vou comprar o pão.','Eu gosto de jogar no tablet.','Hoje o dia está bonito.'];
+function genEscrever(){const qs=[];
+ shuffle(GAPS).slice(0,2).forEach(([w,a,wr,full])=>qs.push(choiceQ(`Que letra falta na palavra ${full}?`,`Que letra falta?<div class="disp" style="font-size:56px;letter-spacing:6px">${w.replace('_','<span style="color:#c9473c">_</span>')}</div>`,a,wr)));
+ shuffle(SENT).slice(0,2).forEach(s=>{const words=s.replace('.','').split(' ').map(x=>x.toLowerCase());qs.push({say:'Ordena as palavras para fazer uma frase.',html:'Toca nas palavras pela ordem certa para fazer uma frase.',type:'order',words:shuffle(words),answer:words.join(' '),show:s})});
+ qs.push({say:'Escreve o teu nome completo.',html:'Escreve o teu <b>nome completo</b>.',type:'free',hint:'O meu nome é…'});
+ qs.push({say:'Escreve duas frases sobre o teu dia.',html:'Escreve <b>2 frases</b> sobre o teu dia.<br><small>O que comeste hoje? O que fizeste de manhã?</small>',type:'free',hint:'Hoje eu…'});
+ return qs}
+
+const ACT=[
+ {k:'troco',t:'Dinheiro',s:'Trocos e contar',ic:'💶',c:'#2e8b57',gen:genTroco},
+ {k:'contas',t:'Contas',s:'Tirar e somar',ic:'➖',c:'#1f6fb2',gen:genContas},
+ {k:'horas',t:'Horas e dias',s:'Relógio e calendário',ic:'🕒',c:'#b5651d',gen:genHoras},
+ {k:'ler',t:'Ler',s:'A padaria',ic:'📖',c:'#8b4fb8',gen:genLer},
+ {k:'escrever',t:'Escrever',s:'Letras e frases',ic:'✏️',c:'#c9473c',gen:genEscrever}
+];
+
+/* ---------- motor ---------- */
+let S=null,val='',placed=[],bank=[];
+function home(){S=null;stopSay();
+ app.innerHTML=`<header><h1>As minhas fichas</h1><div class="stars">⭐ ${stars}</div></header><p class="sub">Escolhe uma ficha:</p><div class="grid">${ACT.map(a=>`<button class="tile" style="--c:${a.c}" onclick="start('${a.k}')"><span class="ic">${a.ic}</span><span>${a.t}<small>${a.s}</small></span></button>`).join('')}</div>`}
+function start(k){const a=ACT.find(x=>x.k===k);S={k,t:a.t,qs:a.gen(),i:0,tries:0,earned:0,done:false};render()}
+function dots(){return `<div class="dots">${S.qs.map((_,j)=>`<span class="dot ${j<S.i?'on':''} ${j===S.i?'now':''}"></span>`).join('')}</div>`}
+function say(text){try{stopSay();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function stopSay(){try{speechSynthesis.cancel()}catch(e){}}
+function saySay(){const q=S.qs[S.i];say((q.preSay?q.preSay+' ':'')+q.say)}
+function render(){
+ if(S.i>=S.qs.length)return end();
+ const q=S.qs[S.i];S.tries=0;val='';stopSay();
+ let inp='';
+ if(q.type==='num'){inp=`<div id="inp"><div class="disp" id="disp">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="key('${n}')">${n}</button>`).join('')}<button class="del" onclick="key('del')">⌫</button><button onclick="key('0')">0</button><button class="ok" onclick="checkNum()">Verificar ✔</button></div></div>`}
+ else if(q.type==='choice'){inp=`<div id="inp" class="opts">${q.options.map((o,j)=>`<button class="opt" id="o${j}" onclick="checkChoice(${j})">${o}</button>`).join('')}</div>`}
+ else if(q.type==='order'){placed=[];bank=q.words.map((w,j)=>({w,j}));inp=`<div id="inp"><div class="words target" id="tgt"></div><div class="words" id="bnk"></div><button class="big" onclick="checkOrder()">Verificar ✔</button></div>`}
+ else{inp=`<div id="inp"><textarea id="ta" placeholder="${q.hint||''}"></textarea><button class="big" onclick="doneFree()">Feito ✔</button></div>`}
+ app.innerHTML=`<div class="top"><button class="back" onclick="home()">← Início</button>${dots()}</div>${q.pre||''}<div class="card">${q.html} <button class="say" onclick="saySay()" aria-label="Ouvir">🔊</button></div>${inp}<div class="fb" id="fb"></div><div id="act"></div>`;
+ if(q.type==='num')upd();if(q.type==='order')drawOrder()}
+function upd(){const q=S.qs[S.i];$('#disp').innerHTML=val?`${val}${q.unit?' '+q.unit:''}`:'&nbsp;'}
+function key(k){if(!S||S.qs[S.i].type!=='num'||$('#inp').classList.contains('locked'))return;if(k==='del')val=val.slice(0,-1);else if(val.length<3)val+=k;upd()}
+document.addEventListener('keydown',e=>{if(!S||S.done)return;const q=S.qs[S.i];if(!q||q.type!=='num')return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'){if(!$('#inp').classList.contains('locked'))checkNum();else next()}});
+function lock(){const i=$('#inp');if(i)i.classList.add('locked')}
+function nextBtn(){$('#act').innerHTML=`<button class="big go" onclick="next()">${S.i>=S.qs.length-1?'Terminar 🏁':'Seguinte ➜'}</button>`}
+function next(){S.i++;render()}
+function resolve(ok){const q=S.qs[S.i],fb=$('#fb');
+ if(ok){S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! ✔','Certo! 👏','Boa! ⭐','Excelente! 🎉','Isso mesmo! 💪']);lock();nextBtn();return true}
+ S.tries++;
+ if(S.tries>=2){const sh=q.show||(q.type==='choice'?q.options[q.correct]:q.answer+(q.unit?' '+q.unit:''));fb.className='fb info';fb.innerHTML=`A resposta certa é: <b>${sh}</b>`;lock();nextBtn();if(q.type==='choice')$('#o'+q.correct).classList.add('good')}
+ else{fb.className='fb try';fb.textContent='Quase! Tenta outra vez 🙂'}
+ return false}
+function checkNum(){const q=S.qs[S.i];if(!val){$('#fb').className='fb try';$('#fb').textContent='Toca nos números primeiro 🙂';return}
+ if(!resolve(Number(val)===q.answer)&&S.tries<2){val='';upd()}}
+function checkChoice(j){const q=S.qs[S.i];const ok=j===q.correct;const b=$('#o'+j);
+ if(ok){b.classList.add('good');resolve(true)}else{b.classList.add('bad');b.disabled=true;resolve(false)}}
+function drawOrder(){$('#tgt').innerHTML=placed.length?placed.map((o,k)=>`<button class="word" onclick="unplace(${k})">${o.w}</button>`).join(''):'<span style="color:#7a8599;font-size:22px">As palavras aparecem aqui</span>';
+ $('#bnk').innerHTML=bank.map((o,k)=>`<button class="word" onclick="place(${k})">${o.w}</button>`).join('')}
+function place(k){placed.push(bank.splice(k,1)[0]);drawOrder()}
+function unplace(k){bank.push(placed.splice(k,1)[0]);drawOrder()}
+function checkOrder(){const q=S.qs[S.i];if(bank.length){$('#fb').className='fb try';$('#fb').textContent='Falta usar palavras 🙂';return}
+ const ok=placed.map(o=>o.w).join(' ')===q.answer;if(!resolve(ok)&&S.tries<2){bank=placed.concat(bank);placed=[];drawOrder()}
+ else if(ok){$('#tgt').innerHTML=`<span style="font-size:30px;font-weight:800">${q.show}</span>`}}
+function doneFree(){const fb=$('#fb');S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! Gostei de ler 😊','Boa! Obrigado por escreveres ✏️','Excelente trabalho! 👏']);lock();$('#ta').readOnly=true;nextBtn()}
+function end(){S.done=true;const n=S.qs.length,e=S.earned;stars+=e;saveStars();
+ const msg=e===n?'Perfeito! Acertaste em tudo! 🎉':e>=n-2?'Muito bem! Estás a ficar craque! 👏':'Bom trabalho! Vamos treinar mais um bocadinho 💪';
+ app.innerHTML=`<div class="end"><h1>${S.t}: terminado!</h1><div class="card"><div class="bigstars">${'⭐'.repeat(e)||'🙂'}</div><p>${e} de ${n}</p><p><b>${msg}</b></p></div><button class="big" onclick="start('${S.k}')">Outra vez ↻</button><button class="big go" onclick="home()">Voltar ao início 🏠</button></div>`}
+home();
+</script>
+</body>
+</html>
