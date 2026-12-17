@@ -92,49 +92,49 @@ function genTroco(){const qs=[];
  for(let i=0;i<4;i++){const note=pick([5,5,10,10,20]);const price=rnd(1,note-1);const it=pick(PRODUCTS);
   qs.push({say:`Pagas com uma nota de ${note} euros. ${it} custa ${price} euros. Quanto recebes de troco?`,
    html:`Pagas com esta nota:<div class="row">${noteSVG(note)}</div><div style="margin-top:8px">${it} custa <b>${price} €</b>.<br>Quanto recebes de troco?</div>`,
-   type:'num',answer:note-price,unit:'€'})}
+   type:'num',answer:note-price,unit:'€',tag:`Troco: ${note} € − ${price} €`})}
  for(let i=0;i<2;i++){const items=[];if(Math.random()<.6)items.push(['n',10]);if(!items.length||Math.random()<.6)items.push(['n',5]);
   const nc=rnd(1,3);for(let k=0;k<nc;k++)items.push(['c',pick([1,2])]);
   const total=items.reduce((t,[,v])=>t+v,0);
-  qs.push({say:'Quanto dinheiro tens aqui?',html:`Quanto dinheiro tens aqui?<div class="row">${moneyRow(items)}</div>`,type:'num',answer:total,unit:'€'})}
+  qs.push({say:'Quanto dinheiro tens aqui?',html:`Quanto dinheiro tens aqui?<div class="row">${moneyRow(items)}</div>`,type:'num',answer:total,unit:'€',tag:`Contar o dinheiro (${total} €)`})}
  return qs}
 function genContas(){const qs=[];
- for(let i=0;i<2;i++){const a=rnd(11,20),b=rnd(2,9);qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b})}
- {const at=rnd(4,9),au=rnd(2,9),bt=rnd(1,at-1),bu=rnd(0,au-1);const a=at*10+au,b=bt*10+bu;qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b})}
- {const t=pick([10,20]);const x=rnd(1,t-1);qs.push({say:`${x} mais quanto é igual a ${t}?`,html:`<b>${x} + ___ = ${t}</b><br><small>Quanto falta?</small>`,type:'num',answer:t-x})}
- {const a=rnd(24,42),b=rnd(5,15);qs.push({say:`O avô tinha ${a} ovos e usou ${b}. Quantos ovos ficaram?`,html:`O avô tinha <b>${a}</b> ovos e usou <b>${b}</b>.<br>Quantos ovos ficaram?`,type:'num',answer:a-b})}
- {const a=rnd(20,50),b=rnd(5,19);qs.push({say:`Tinha ${a} euros e gastei ${b} euros. Quanto dinheiro me ficou?`,html:`Tinha <b>${a} €</b> e gastei <b>${b} €</b>.<br>Quanto dinheiro me ficou?`,type:'num',answer:a-b,unit:'€'})}
+ for(let i=0;i<2;i++){const a=rnd(11,20),b=rnd(2,9);qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b,tag:`${a} − ${b}`})}
+ {const at=rnd(4,9),au=rnd(2,9),bt=rnd(1,at-1),bu=rnd(0,au-1);const a=at*10+au,b=bt*10+bu;qs.push({say:`${a} menos ${b}`,html:`<b>${a} − ${b} = ?</b>`,type:'num',answer:a-b,tag:`${a} − ${b}`})}
+ {const t=pick([10,20]);const x=rnd(1,t-1);qs.push({say:`${x} mais quanto é igual a ${t}?`,html:`<b>${x} + ___ = ${t}</b><br><small>Quanto falta?</small>`,type:'num',answer:t-x,tag:`${x} + ? = ${t}`})}
+ {const a=rnd(24,42),b=rnd(5,15);qs.push({say:`O avô tinha ${a} ovos e usou ${b}. Quantos ovos ficaram?`,html:`O avô tinha <b>${a}</b> ovos e usou <b>${b}</b>.<br>Quantos ovos ficaram?`,type:'num',answer:a-b,tag:`Problema dos ovos: ${a} − ${b}`})}
+ {const a=rnd(20,50),b=rnd(5,19);qs.push({say:`Tinha ${a} euros e gastei ${b} euros. Quanto dinheiro me ficou?`,html:`Tinha <b>${a} €</b> e gastei <b>${b} €</b>.<br>Quanto dinheiro me ficou?`,type:'num',answer:a-b,unit:'€',tag:`Problema do dinheiro: ${a} − ${b}`})}
  return qs}
 const DAYS=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'];
 const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const fmtT=(h,m)=>`${h}:${m===0?'00':'30'}`;
-function choiceQ(say,html,correct,wrongs){const opts=shuffle([correct,...wrongs]);return{say,html,type:'choice',options:opts,correct:opts.indexOf(correct)}}
+function choiceQ(say,html,correct,wrongs,tag){const opts=shuffle([correct,...wrongs]);return{say,html,tag,type:'choice',options:opts,correct:opts.indexOf(correct)}}
 function genHoras(){const qs=[];const used=new Set();
  for(let i=0;i<3;i++){let h,m,key;do{h=rnd(1,12);m=pick([0,30]);key=h+':'+m}while(used.has(key));used.add(key);
   const right=fmtT(h,m);const w=new Set();while(w.size<2){const hh=Math.random()<.5?h:rnd(1,12);const mm=pick([0,30]);const t=fmtT(hh,mm);if(t!==right)w.add(t)}
-  qs.push(choiceQ('Que horas são?',`Que horas são?<div class="row">${clockSVG(h,m)}</div>`,right,[...w]))}
- {const i=rnd(0,6);const c=DAYS[(i+1)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia é amanhã?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia é <b>amanhã</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2)))}
- {const i=rnd(0,6);const c=DAYS[(i+6)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia foi ontem?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia foi <b>ontem</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2)))}
- {const i=rnd(0,11);const c=MONTHS[(i+1)%12];qs.push(choiceQ(`Que mês vem depois de ${MONTHS[i]}?`,`Que mês vem <b>depois de ${MONTHS[i]}</b>?`,c,shuffle(MONTHS.filter(d=>d!==c)).slice(0,2)))}
+  qs.push(choiceQ('Que horas são?',`Que horas são?<div class="row">${clockSVG(h,m)}</div>`,right,[...w],`Horas: ${right}`))}
+ {const i=rnd(0,6);const c=DAYS[(i+1)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia é amanhã?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia é <b>amanhã</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2),`Dia depois de ${DAYS[i]}`))}
+ {const i=rnd(0,6);const c=DAYS[(i+6)%7];qs.push(choiceQ(`Hoje é ${DAYS[i]}. Que dia foi ontem?`,`Hoje é <b>${DAYS[i]}</b>.<br>Que dia foi <b>ontem</b>?`,c,shuffle(DAYS.filter(d=>d!==c)).slice(0,2),`Dia antes de ${DAYS[i]}`))}
+ {const i=rnd(0,11);const c=MONTHS[(i+1)%12];qs.push(choiceQ(`Que mês vem depois de ${MONTHS[i]}?`,`Que mês vem <b>depois de ${MONTHS[i]}</b>?`,c,shuffle(MONTHS.filter(d=>d!==c)).slice(0,2),`Mês depois de ${MONTHS[i]}`))}
  return qs}
 const TEXT=`<div class="card text"><b>A padaria</b><br>O senhor António vai à padaria todas as manhãs. Leva uma nota de 5 euros na carteira. Compra quatro pães e um pastel de nata. Os pães custam 2 euros e o pastel custa 1 euro.<br><br>A empregada, a D. Rosa, diz sempre: “Bom dia, senhor António!”. Ele paga e recebe o troco. Depois volta para casa para tomar o pequeno-almoço com a sua mulher.</div>`;
 const TEXT_SAY='O senhor António vai à padaria todas as manhãs. Leva uma nota de 5 euros na carteira. Compra quatro pães e um pastel de nata. Os pães custam 2 euros e o pastel custa 1 euro. A empregada, a D. Rosa, diz sempre: Bom dia, senhor António! Ele paga e recebe o troco. Depois volta para casa para tomar o pequeno-almoço com a sua mulher.';
 function genLer(){const t=(s)=>({pre:TEXT,preSay:TEXT_SAY,...s});
  return [
-  t(choiceQ('Onde vai o senhor António todas as manhãs?','Onde vai o senhor António todas as manhãs?','À padaria',['Ao médico','À escola'])),
-  t({say:'Quanto dinheiro leva na carteira?',html:'Quanto dinheiro leva na carteira?',type:'num',answer:5,unit:'€'}),
-  t(choiceQ('O que compra?','O que compra?','Quatro pães e um pastel de nata',['Dois pães e um bolo','Leite e queijo'])),
-  t({say:'Quanto gasta ao todo?',html:'Quanto gasta ao todo?<br><small>2 € + 1 €</small>',type:'num',answer:3,unit:'€'}),
-  t({say:'Quanto recebe de troco?',html:'Quanto recebe de troco?<br><small>5 € − 3 €</small>',type:'num',answer:2,unit:'€'}),
-  t(choiceQ('Verdadeiro ou falso? O senhor António toma o pequeno-almoço na padaria.','Verdadeiro ou falso?<br><b>O senhor António toma o pequeno-almoço na padaria.</b>','Falso',['Verdadeiro'])),
-  t(choiceQ('Verdadeiro ou falso? A empregada chama-se D. Rosa.','Verdadeiro ou falso?<br><b>A empregada chama-se D. Rosa.</b>','Verdadeiro',['Falso'])),
+  t(choiceQ('Onde vai o senhor António todas as manhãs?','Onde vai o senhor António todas as manhãs?','À padaria',['Ao médico','À escola'],'Ler: onde vai')),
+  t({say:'Quanto dinheiro leva na carteira?',html:'Quanto dinheiro leva na carteira?',type:'num',answer:5,unit:'€',tag:'Ler: dinheiro que leva'}),
+  t(choiceQ('O que compra?','O que compra?','Quatro pães e um pastel de nata',['Dois pães e um bolo','Leite e queijo'],'Ler: o que compra')),
+  t({say:'Quanto gasta ao todo?',html:'Quanto gasta ao todo?<br><small>2 € + 1 €</small>',type:'num',answer:3,unit:'€',tag:'Ler: quanto gasta'}),
+  t({say:'Quanto recebe de troco?',html:'Quanto recebe de troco?<br><small>5 € − 3 €</small>',type:'num',answer:2,unit:'€',tag:'Ler: troco'}),
+  t(choiceQ('Verdadeiro ou falso? O senhor António toma o pequeno-almoço na padaria.','Verdadeiro ou falso?<br><b>O senhor António toma o pequeno-almoço na padaria.</b>','Falso',['Verdadeiro'],'Ler: pequeno-almoço (V/F)')),
+  t(choiceQ('Verdadeiro ou falso? A empregada chama-se D. Rosa.','Verdadeiro ou falso?<br><b>A empregada chama-se D. Rosa.</b>','Verdadeiro',['Falso'],'Ler: D. Rosa (V/F)')),
   t({say:'E tu, o que gostas de comprar na padaria?',html:'E tu, o que gostas de comprar na padaria?',type:'free',hint:'Escreve aqui…'})
  ]}
 const GAPS=[['P_O','Ã',['E','U'],'PÃO'],['LEI_E','T',['D','P'],'LEITE'],['CAF_','É',['I','O'],'CAFÉ'],['MOE_A','D',['B','T'],'MOEDA'],['Á_UA','G',['C','Q'],'ÁGUA'],['DINH_IRO','E',['A','O'],'DINHEIRO'],['TABL_T','E',['I','A'],'TABLET'],['PA_AR','G',['C','J'],'PAGAR']];
 const SENT=['A sopa está na mesa.','Gosto de café com leite.','O avô vai ao mercado.','A avó está em casa.','Vou comprar o pão.','Eu gosto de jogar no tablet.','Hoje o dia está bonito.'];
 function genEscrever(){const qs=[];
- shuffle(GAPS).slice(0,2).forEach(([w,a,wr,full])=>qs.push(choiceQ(`Que letra falta na palavra ${full}?`,`Que letra falta?<div class="disp" style="font-size:56px;letter-spacing:6px">${w.replace('_','<span style="color:#c9473c">_</span>')}</div>`,a,wr)));
- shuffle(SENT).slice(0,2).forEach(s=>{const words=s.replace('.','').split(' ').map(x=>x.toLowerCase());qs.push({say:'Ordena as palavras para fazer uma frase.',html:'Toca nas palavras pela ordem certa para fazer uma frase.',type:'order',words:shuffle(words),answer:words.join(' '),show:s})});
+ shuffle(GAPS).slice(0,2).forEach(([w,a,wr,full])=>qs.push(choiceQ(`Que letra falta na palavra ${full}?`,`Que letra falta?<div class="disp" style="font-size:56px;letter-spacing:6px">${w.replace('_','<span style="color:#c9473c">_</span>')}</div>`,a,wr,`Letra em falta: ${full}`)));
+ shuffle(SENT).slice(0,2).forEach(s=>{const words=s.replace('.','').split(' ').map(x=>x.toLowerCase());qs.push({say:'Ordena as palavras para fazer uma frase.',html:'Toca nas palavras pela ordem certa para fazer uma frase.',type:'order',words:shuffle(words),answer:words.join(' '),show:s,tag:`Ordenar: ${s}`})});
  qs.push({say:'Escreve o teu nome completo.',html:'Escreve o teu <b>nome completo</b>.',type:'free',hint:'O meu nome é…'});
  qs.push({say:'Escreve duas frases sobre o teu dia.',html:'Escreve <b>2 frases</b> sobre o teu dia.<br><small>O que comeste hoje? O que fizeste de manhã?</small>',type:'free',hint:'Hoje eu…'});
  return qs}
@@ -153,7 +153,7 @@ function home(){S=null;stopSay();
  app.innerHTML=`<header><h1>As minhas fichas</h1><div class="stars">⭐ ${stars}</div></header><p class="sub">Escolhe uma ficha:</p><div class="grid">${ACT.map(a=>`<button class="tile" style="--c:${a.c}" onclick="start('${a.k}')"><span class="ic">${a.ic}</span><span>${a.t}<small>${a.s}</small></span></button>`).join('')}</div><button class="back" style="margin-top:22px;width:100%;font-size:26px" onclick="progress()">📅 O meu progresso</button>`}
 function progress(){const l=loadLog().slice(-12).reverse();
  app.innerHTML=`<div class="top"><button class="back" onclick="home()">← Início</button></div><h1>O meu progresso</h1><div class="card">${l.length?l.map(r=>`<div style="padding:8px 0;border-bottom:2px solid #eee"><b>${r.data.split('-').reverse().join('/')}</b> · ${r.ficha}<br>${'⭐'.repeat(r.acertos)} <small>${r.acertos} de ${r.total}</small></div>`).join(''):'Ainda não fizeste nenhuma ficha. Vamos começar? 😊'}</div>`}
-function start(k){const a=ACT.find(x=>x.k===k);S={k,t:a.t,qs:a.gen(),i:0,tries:0,earned:0,done:false,wrong:[],hesit:[]};render()}
+function start(k){const a=ACT.find(x=>x.k===k);S={k,t:a.t,qs:a.gen(),i:0,tries:0,earned:0,done:false,wrong:[]};render()}
 function dots(){return `<div class="dots">${S.qs.map((_,j)=>`<span class="dot ${j<S.i?'on':''} ${j===S.i?'now':''}"></span>`).join('')}</div>`}
 function say(text){try{stopSay();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function stopSay(){try{speechSynthesis.cancel()}catch(e){}}
@@ -177,8 +177,8 @@ function next(){S.i++;render()}
 function resolve(ok){const q=S.qs[S.i],fb=$('#fb');
  if(ok){S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! ✔','Certo! 👏','Boa! ⭐','Excelente! 🎉','Isso mesmo! 💪']);lock();nextBtn();return true}
  S.tries++;
- if(S.tries===1)S.hesit.push((q.say||'').slice(0,70));
- if(S.tries>=2){S.hesit.pop();S.wrong.push((q.say||'').slice(0,70));const sh=q.show||(q.type==='choice'?q.options[q.correct]:q.answer+(q.unit?' '+q.unit:''));fb.className='fb info';fb.innerHTML=`A resposta certa é: <b>${sh}</b>`;lock();nextBtn();if(q.type==='choice')$('#o'+q.correct).classList.add('good')}
+ if(S.tries===1){const t=q.tag||(q.say||'').slice(0,50);if(!S.wrong.includes(t))S.wrong.push(t)}
+ if(S.tries>=2){const sh=q.show||(q.type==='choice'?q.options[q.correct]:q.answer+(q.unit?' '+q.unit:''));fb.className='fb info';fb.innerHTML=`A resposta certa é: <b>${sh}</b>`;lock();nextBtn();if(q.type==='choice')$('#o'+q.correct).classList.add('good')}
  else{fb.className='fb try';fb.textContent='Quase! Tenta outra vez 🙂'}
  return false}
 function checkNum(){const q=S.qs[S.i];if(!val){$('#fb').className='fb try';$('#fb').textContent='Toca nos números primeiro 🙂';return}
@@ -195,7 +195,7 @@ function checkOrder(){const q=S.qs[S.i];if(bank.length){$('#fb').className='fb t
 function doneFree(){const fb=$('#fb');S.earned++;fb.className='fb good';fb.textContent=pick(['Muito bem! Gostei de ler 😊','Boa! Obrigado por escreveres ✏️','Excelente trabalho! 👏']);lock();$('#ta').readOnly=true;nextBtn()}
 function end(){S.done=true;const n=S.qs.length,e=S.earned;stars+=e;saveStars();
  const now=new Date(),p2=x=>String(x).padStart(2,'0');
- logResult({data:`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`,hora:`${p2(now.getHours())}:${p2(now.getMinutes())}`,ficha:S.t,acertos:e,total:n,erros:S.wrong.join(' | '),duvidas:S.hesit.join(' | ')});
+ logResult({data:`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`,hora:`${p2(now.getHours())}:${p2(now.getMinutes())}`,ficha:S.t,acertos:e,total:n,erros:S.wrong.join(' | ')});
  const msg=e===n?'Perfeito! Acertaste em tudo! 🎉':e>=n-2?'Muito bem! Estás a ficar craque! 👏':'Bom trabalho! Vamos treinar mais um bocadinho 💪';
  app.innerHTML=`<div class="end"><h1>${S.t}: terminado!</h1><div class="card"><div class="bigstars">${'⭐'.repeat(e)||'🙂'}</div><p>${e} de ${n}</p><p><b>${msg}</b></p></div><button class="big" onclick="start('${S.k}')">Outra vez ↻</button><button class="big go" onclick="home()">Voltar ao início 🏠</button></div>`}
 home();
